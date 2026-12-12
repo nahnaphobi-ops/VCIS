@@ -58,8 +58,9 @@ export function Footer() {
 
       <div className="bg-[var(--navy)] pt-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-5 md:px-8">
-          <div className="grid gap-10 pb-10 md:grid-cols-2 lg:grid-cols-4">
-            <div>
+          {/* Phones: brand on top, the three link columns side by side. md: two columns. lg: four in a row. */}
+          <div className="grid grid-cols-[.9fr_1fr_1.7fr] gap-x-3 gap-y-10 pb-10 md:grid-cols-2 md:gap-10 lg:grid-cols-4">
+            <div className="col-span-3 md:col-span-1">
               <Link to="/" className="flex items-center gap-3 text-white no-underline">
                 <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-white/20 bg-white p-1 shadow-sm">
                   <img src="/crest.png" alt="Victoria Crest International School crest" className="h-full w-full object-contain" />
@@ -95,8 +96,8 @@ export function Footer() {
             </div>
 
             <div className="lg:pl-8">
-              <h3 className="text-sm font-extrabold tracking-[0.16em] uppercase">Useful links</h3>
-              <ul className="mt-4 space-y-2 text-sm text-white/75">
+              <h3 className="text-[11px] font-extrabold tracking-[0.08em] uppercase sm:text-sm sm:tracking-[0.16em]">Useful links</h3>
+              <ul className="mt-4 space-y-2 text-xs text-white/75 [overflow-wrap:anywhere] sm:text-sm">
                 {usefulLinks.map((link) => (
                   <li key={link.label}>
                     <Link to={link.to} className="hover:text-[var(--orange-bright)]">
@@ -108,8 +109,8 @@ export function Footer() {
             </div>
 
             <div>
-              <h3 className="text-sm font-extrabold tracking-[0.16em] uppercase">Our programmes</h3>
-              <ul className="mt-4 space-y-2 text-sm text-white/75">
+              <h3 className="text-[11px] font-extrabold tracking-[0.08em] uppercase sm:text-sm sm:tracking-[0.16em]">Our programmes</h3>
+              <ul className="mt-4 space-y-2 text-xs text-white/75 [overflow-wrap:anywhere] sm:text-sm">
                 {services.map((link) => (
                   <li key={link.label}>
                     <Link to={link.to} className="hover:text-[var(--orange-bright)]">
@@ -121,8 +122,8 @@ export function Footer() {
             </div>
 
             <div>
-              <h3 className="text-sm font-extrabold tracking-[0.16em] uppercase">Contact info</h3>
-              <ul className="mt-4 space-y-3 text-sm text-white/75">
+              <h3 className="text-[11px] font-extrabold tracking-[0.08em] uppercase sm:text-sm sm:tracking-[0.16em]">Contact info</h3>
+              <ul className="mt-4 space-y-3 text-[11px] text-white/75 [overflow-wrap:anywhere] sm:text-sm">
                 <li className="flex items-start gap-2">
                   <IconPhone className="mt-0.5 h-4 w-4 text-[var(--orange)]" />
                   <span>
