@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { SignInButton, UserButton, UserProfile, useAuth, useClerk, useUser } from '@clerk/clerk-react'
-import { useMutation, useQuery } from 'convex/react'
+import { useConvexAuth, useMutation, useQuery } from 'convex/react'
 import { api } from '../lib/convexApi'
 import { useIdleLogout } from '../lib/useIdleLogout'
 
@@ -20,6 +20,12 @@ const clerkAppearance = {
     rootBox: 'mx-auto w-full',
     card: 'shadow-[var(--shadow)]',
   },
+} as const
+
+// Admin accounts are created by invitation only, so the sign-in box must not offer "Sign up".
+const signInAppearance = {
+  ...clerkAppearance,
+  elements: { ...clerkAppearance.elements, footer: { display: 'none' } },
 } as const
 
 export function AdminPage() {
@@ -65,7 +71,7 @@ export function AdminPage() {
           <p className="kicker">Victoria Crest Admin</p>
           <h1 className="mt-2 text-3xl font-extrabold text-[var(--navy)]">Sign in to continue</h1>
           <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">Only approved school administrators can manage published content.</p>
-          <SignInButton mode="modal">
+          <SignInButton mode="modal" withSignUp={false} appearance={signInAppearance}>
             <button type="button" className="btn btn-primary mt-7">Sign in securely</button>
           </SignInButton>
         </div>
@@ -75,6 +81,7 @@ export function AdminPage() {
 
   return (
     <AdminShell>
+      <AdminGate onSignOut={() => signOut({ redirectUrl: '/' })}>
       <div className="mx-auto max-w-7xl">
         <header className="flex flex-col gap-5 border-b border-[var(--cream-muted)] pb-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -118,8 +125,42 @@ export function AdminPage() {
         {tab === 'photos' && <Photos />}
         {tab === 'account' && <AccountSettings />}
       </div>
+      </AdminGate>
     </AdminShell>
   )
+}
+
+/**
+ * Asks the Convex server whether the signed-in user's email is in ADMIN_EMAILS.
+ * Nothing inside the gate is rendered (or fetched) until the server says yes.
+ * The server independently re-checks on every admin query and mutation.
+ */
+function AdminGate({ children, onSignOut }: { children: ReactNode; onSignOut: () => void }) {
+  const { isLoading, isAuthenticated } = useConvexAuth()
+  const status = useQuery(api.content.getAdminStatus, isAuthenticated ? {} : 'skip') as
+    | { isAdmin: boolean }
+    | undefined
+
+  if (isLoading || (isAuthenticated && status === undefined)) {
+    return <AdminMessage title="Checking access" body="Confirming your administrator access…" />
+  }
+
+  if (!isAuthenticated || !status?.isAdmin) {
+    return (
+      <div className="mx-auto max-w-md rounded-[16px] bg-white p-8 text-center shadow-[var(--shadow)]">
+        <h1 className="text-2xl font-extrabold text-[var(--navy)]">Access denied</h1>
+        <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
+          This account is not approved as a school administrator. If you should have access,
+          ask the site owner to add your email address.
+        </p>
+        <button type="button" className="btn btn-primary mt-7" onClick={onSignOut}>
+          Sign out
+        </button>
+      </div>
+    )
+  }
+
+  return <>{children}</>
 }
 
 export function AdminUnavailable() {

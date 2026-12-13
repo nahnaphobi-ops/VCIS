@@ -1,4 +1,5 @@
-import { action, internalMutation, internalQuery } from './_generated/server'
+import { internalAction, internalMutation, internalQuery } from './_generated/server'
+import { internal } from './_generated/api'
 import { v } from 'convex/values'
 
 const FACEBOOK_API_VERSION = 'v19.0'
@@ -8,8 +9,10 @@ const SYNC_LIMIT = 25
  * Scheduled sync from the school's Facebook page into the gallery's photo store.
  * Activates only when FACEBOOK_PAGE_ID and FACEBOOK_PAGE_ACCESS_TOKEN are set in
  * the Convex dashboard. Without them the action returns early and does nothing.
+ * Internal only: it writes to the photos table, so it must not be callable from the
+ * public internet. The cron in crons.ts is its only caller.
  */
-export const syncFacebookPhotos = action({
+export const syncFacebookPhotos = internalAction({
   args: {},
   handler: async (ctx) => {
     const pageId = process.env.FACEBOOK_PAGE_ID
