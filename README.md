@@ -78,5 +78,10 @@ npx convex env set ADMIN_EMAILS admin@example.com
 npx convex dev
 ```
 
-Only email addresses listed in `ADMIN_EMAILS` can read or mutate admin content.
+Only email addresses listed in `ADMIN_EMAILS` (comma-separated) can read or mutate admin content.
+The admin page also asks the Convex server (`content.getAdminStatus`) and shows "Access denied" to anyone else.
+
+**Admins are invitation-only.** The sign-in box has no sign-up link. In the Clerk Dashboard, also go to
+**Configure → Restrictions** and turn on **Restricted** sign-up mode (or disable sign-ups), then add admins
+via **Users → Invite user**. Without this, Clerk's own API would still accept new sign-ups.
 Uploads are validated server-side (images/PDF for announcements; images for gallery).

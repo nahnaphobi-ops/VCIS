@@ -44,6 +44,20 @@ export const listPublicPhotos = query({
   },
 })
 
+/**
+ * Lets the admin page ask the server "is the signed-in user an admin?".
+ * It never throws and never returns the allow-list itself, so non-admins
+ * learn nothing beyond yes/no. Real protection is still `requireAdmin`
+ * on every admin query/mutation below.
+ */
+export const getAdminStatus = query({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity()
+    return { isAdmin: isAdminIdentity(identity) }
+  },
+})
+
 export const listAdminContent = query({
   args: {},
   handler: async (ctx) => {
@@ -171,10 +185,23 @@ export const deletePhoto = mutation({
   },
 })
 
-async function requireAdmin(ctx: { auth: { getUserIdentity: () => Promise<{ email?: string; subject: string } | null> } }) {
+type AdminIdentity = { email?: string; emailVerified?: boolean; subject: string }
+
+/** True only when the user's email is listed in the ADMIN_EMAILS Convex environment variable. */
+function isAdminIdentity(identity: AdminIdentity | null): identity is AdminIdentity {
+  if (!identity || !identity.email) return false
+  // Reject an explicitly unverified email (claim missing = not rejected, so existing Clerk setups keep working).
+  if (identity.emailVerified === false) return false
+  const allowedEmails = (process.env.ADMIN_EMAILS ?? '')
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean)
+  return allowedEmails.includes(identity.email.toLowerCase())
+}
+
+async function requireAdmin(ctx: { auth: { getUserIdentity: () => Promise<AdminIdentity | null> } }) {
   const identity = await ctx.auth.getUserIdentity()
-  const allowedEmails = (process.env.ADMIN_EMAILS ?? '').split(',').map((email) => email.trim().toLowerCase()).filter(Boolean)
-  if (!identity || !identity.email || !allowedEmails.includes(identity.email.toLowerCase())) {
+  if (!isAdminIdentity(identity)) {
     throw new ConvexError('Admin access required.')
   }
   return identity
